@@ -1,5 +1,5 @@
 
-name: Half-Life Linux Build
+name: Half-Life Windows Build
 
 on:
   push:
@@ -10,29 +10,29 @@ on:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: windows-2022
 
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Build
-        run: |
-          docker run --rm \
-            -v "$GITHUB_WORKSPACE:/src" \
-            -w /src \
-            registry.gitlab.steamos.cloud/steamrt/scout/sdk \
-            /bin/bash -lc '
-              export CREATE_OUTPUT_DIRS=1
-              make -C linux
-            '
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
 
-      - name: Upload artifacts
+      - name: Build Half-Life DLLs
+        run: |
+          msbuild projects/vs2019/projects.sln `
+            /m `
+            /p:Configuration=Release `
+            /p:Platform=Win32 `
+            /p:PlatformToolset=v143
+
+      - name: Upload compiled DLLs
         uses: actions/upload-artifact@v4
         with:
-          name: half-life-linux
+          name: half-life-windows-x86
           path: |
             game/
-            linux/release/
+            projects/vs2019/Release/
           if-no-files-found: warn
           retention-days: 14
