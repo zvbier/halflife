@@ -24,13 +24,13 @@ jobs:
             registry.gitlab.steamos.cloud/steamrt/scout/sdk \
             /bin/bash -lc '
               export CREATE_OUTPUT_DIRS=1
-              make -C linux amd64
+              make -C linux
             '
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: half-life-linux-amd64
+          name: half-life-linux
           path: |
             game/
             linux/release/
